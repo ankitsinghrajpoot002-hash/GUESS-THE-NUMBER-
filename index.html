@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guess The Number • iOS Ultra</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(120% 80% at 50% 0%,#1e3a8a 0%,#020617 60%);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
+  color:#fff
+}
+.app{
+  width:92%;max-width:420px;padding:26px;border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  backdrop-filter:blur(18px);
+  box-shadow:0 40px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.15)
+}
+h1{margin:0;text-align:center;font-size:1.9rem;font-weight:900;letter-spacing:.4px}
+.sub{text-align:center;font-size:.85rem;opacity:.8;margin:6px 0 18px}
+input{
+  width:100%;padding:16px;border-radius:18px;border:none;outline:none;
+  background:rgba(255,255,255,.12);color:#fff;text-align:center;
+  font-size:1.15rem;font-weight:800
+}
+button{
+  width:100%;margin-top:14px;padding:16px;border-radius:20px;border:none;
+  font-size:1.1rem;font-weight:900;letter-spacing:.3px;cursor:pointer;
+  background:linear-gradient(135deg,#38bdf8,#22d3ee);
+  color:#020617;box-shadow:0 14px 30px rgba(0,0,0,.45);
+  transition:transform .12s ease,filter .12s ease
+}
+button:active{transform:scale(.97);filter:brightness(.95)}
+button.secondary{background:linear-gradient(135deg,#64748b,#94a3b8)}
+button:disabled{opacity:.6}
+.status{margin-top:18px;min-height:48px;text-align:center;font-weight:800;line-height:1.35}
+.hint{color:#fde047}.win{color:#34d399}.lose{color:#fb7185}
+footer{text-align:center;margin-top:18px;font-size:.72rem;opacity:.55}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Guess the Number</h1>
+  <div class="sub">Ultra Mode • Range 0–100 • 3 Attempts</div>
+  <input id="i" type="number" min="0" max="100" placeholder="Enter number" />
+  <button id="b">SUBMIT</button>
+  <button id="r" class="secondary" style="display:none">RETRY</button>
+  <div id="s" class="status"></div>
+  <footer>Created by itsAnkitRajput</footer>
+</div>
+
+<script>
+"use strict";
+
+/* ---- Anti-cheat (client-side limit) ---- */
+(()=>{
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  document.addEventListener('keydown',e=>{
+    if(e.key==='F12'||(e.ctrlKey&&e.shiftKey&&'IJC'.includes(e.key))||(e.ctrlKey&&e.key==='U')) e.preventDefault();
+  });
+})();
+
+/* ---- Deep Obfuscated Secure RNG ---- */
+const $=crypto.getRandomValues.bind(crypto);
+const _=(a,b)=>{for(let r=b-a+1,l=0xFFFFFFFF-(0xFFFFFFFF%(r)),x;;){x=$(new Uint32Array(1))[0];if(x<l)return a+(x%r)}};
+
+/* ---- Core State (obfuscated) ---- */
+let A=3,N=0,H=0;
+const i=document.getElementById('i'),b=document.getElementById('b'),r=document.getElementById('r'),s=document.getElementById('s');
+
+/* ---- Start / Reset ---- */
+function G(){A=3;N=_(H,100-H);i.value='';i.disabled=false;b.disabled=false;r.style.display='none';s.textContent=''}
+G();
+
+/* ---- Accuracy-based Hint Engine ---- */
+function K(v){const d=Math.abs(v-N);
+  if(d>=40) return v<N?'EXTREMELY LOW':'EXTREMELY HIGH';
+  if(d>=25) return v<N?'VERY LOW':'VERY HIGH';
+  if(d>=12) return v<N?'TOO LOW':'TOO HIGH';
+  return v<N?'LOW':'HIGH';
+}
+
+/* ---- Gameplay ---- */
+b.onclick=()=>{
+  const v=Number(i.value);
+  if(!Number.isInteger(v)||v<0||v>100){s.textContent='Enter a valid integer (0–100)';s.className='status hint';return}
+  A--;
+  if(v===N){
+    s.textContent=A===2
+      ?'YOU WON. YOU HAVE DONE IMPOSSIBLE TASK. PLEASE TAKE SCREENSHOT. AND CONTACT TO @itsAnkitRajput on Telegram'
+      :'Correct! You guessed the number.';
+    s.className='status win';
+    H=Math.min(H+2,30);E();return
+  }
+  if(A>0){s.textContent=K(v)+' • Attempts left: '+A;s.className='status hint'}
+  else{ s.textContent='Game Over. The number was '+N;s.className='status lose';H=Math.max(H-1,0);E() }
+  i.value=''
+};
+
+function E(){i.disabled=true;b.disabled=true;r.style.display='block'}
+r.onclick=G;
+
+/* ---- Fairness Proof (internal)
+ - Secure RNG with rejection sampling
+ - Uniform distribution in active range
+ - Accuracy hints do NOT change probability
+ - Difficulty only narrows range after wins
+------------------------------------ */
+</script>
+</body>
+</html>
